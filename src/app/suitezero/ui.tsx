@@ -63,3 +63,37 @@ export function Notice({ tone, children }: { tone: "ok" | "error"; children: Rea
     </p>
   )
 }
+
+/** Tarjeta centrada de las pantallas de acceso */
+export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mx-auto mt-16 max-w-[420px] space-y-5 rounded-[20px] border border-[rgba(0,48,53,0.12)] bg-white p-8">
+      <h1 className="text-[22px] font-bold">{title}</h1>
+      {children}
+    </div>
+  )
+}
+
+export function Field({
+  label,
+  ...input
+}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-[13px] font-semibold">{label}</span>
+      <input
+        required
+        {...input}
+        className="h-11 w-full rounded-[12px] border border-[rgba(0,48,53,0.22)] px-3 text-[15px] outline-none focus:border-[rgba(0,48,53,0.5)]"
+      />
+    </label>
+  )
+}
+
+export function SubmitButton({ children }: { children: React.ReactNode }) {
+  return (
+    <button type="submit" className="h-11 w-full rounded-full bg-[var(--color-azul-rgb)] text-[14px] font-semibold text-white hover:bg-[#00262a]">
+      {children}
+    </button>
+  )
+}

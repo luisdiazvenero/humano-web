@@ -19,27 +19,33 @@ formato oficial.
 
 ## Dónde está
 
-La dirección del panel **no está en el código** porque el repositorio es
-público. Es `https://www.humanolima.com/<ADMIN_PATH>`, con `ADMIN_PATH`
-definida en Vercel. Quien necesite entrar la recibe por un canal privado.
+En **`/suitezero`** (https://www.humanolima.com/suitezero). La ruta es
+fija y evita las palabras que rastrean los bots (admin, panel, login,
+dashboard…), pero está en el código y el repositorio es público: la
+protección real es la contraseña.
 
-- `src/proxy.ts` reescribe `/<ADMIN_PATH>/…` a la carpeta real
-  `src/app/bo-internal`, y esa carpeta da 404 si se pide con su nombre.
-- Sin `ADMIN_PATH` el panel queda apagado (404).
-- Las páginas llevan `noindex` y no cargan Google Analytics.
-- `robots.txt` no la menciona a propósito: ahí sería pública.
-
-Ocultar la ruta solo frena a curiosos y bots. La protección real es el acceso.
+- Las páginas llevan `noindex`, no se guardan en caché, no envían Referer y
+  no cargan Google Analytics (ver `src/proxy.ts`).
+- Sin `ADMIN_SESSION_SECRET` el panel queda apagado (404).
 
 ## Acceso
 
-Enlace de un solo uso por correo (caduca en 15 minutos), solo para los
-correos de la tabla `admin_users`. La sesión dura 12 horas.
+Usuario (el correo) y contraseña. Solo entran los correos de `admin_users`
+marcados como activos.
+
+- **Primera vez u olvido:** «Crear u olvidé mi contraseña» manda un enlace al
+  correo. Caduca en 15 minutos, sirve una vez y se gasta al guardar la
+  contraseña. Máximo 3 enlaces cada 15 minutos por correo.
+- La contraseña se guarda como hash scrypt con sal, mínimo 10 caracteres.
+- 5 intentos fallidos bloquean la cuenta 15 minutos.
+- La sesión dura 12 horas. Desactivar a alguien le corta el acceso al momento.
+- La pantalla responde igual esté o no autorizado un correo, para no revelar
+  quién tiene acceso.
 
 ```sql
--- Dar acceso
+-- Dar acceso (luego la persona crea su contraseña desde el enlace)
 insert into public.admin_users (email, name) values ('persona@humanohoteles.com', 'Nombre');
--- Quitar acceso (corta la sesión al momento; el historial se conserva)
+-- Quitar acceso (el historial se conserva)
 update public.admin_users set active = false where email = 'persona@humanohoteles.com';
 ```
 
@@ -69,7 +75,6 @@ feriado nuevo, se añade ahí.
 
 | Variable | Para qué | Dónde |
 |---|---|---|
-| `ADMIN_PATH` | Segmento secreto de la ruta (16-64 caracteres `A-Za-z0-9_-`) | Vercel, sensible |
 | `ADMIN_SESSION_SECRET` | Firma de la sesión (32+ caracteres) | Vercel, sensible |
 | `CRON_SECRET` | Vercel lo manda al cron; si existe, se exige | Vercel, sensible |
 | `ADMIN_ORIGIN` | Opcional: dominio de los enlaces de acceso (por defecto www.humanolima.com) | Vercel |
@@ -82,12 +87,13 @@ existe no se envían. Así se puede probar en local contra la base real.
 Para generar valores:
 
 ```sh
-node -e 'console.log(require("crypto").randomBytes(18).toString("base64url"))'  # ADMIN_PATH
 node -e 'console.log(require("crypto").randomBytes(48).toString("base64url"))'  # secretos
 ```
 
 ## Base de datos
 
-`docs/supabase-claims-admin.sql` crea `admin_users`, `admin_login_tokens`,
-`claim_cases` (estado y respuesta) y `claim_events` (historial). La hoja
+`docs/supabase-claims-admin.sql` y luego `docs/supabase-admin-password.sql`.
+El primero crea `admin_users`, `admin_login_tokens`,
+`claim_cases` (estado y respuesta) y `claim_events` (historial); el segundo añade la contraseña y el bloqueo por
+intentos. La hoja
 original en `form_submissions` no se modifica nunca.

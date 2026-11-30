@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { currentAdmin } from "@/lib/admin/auth"
-import { adminHref, adminPathSegment } from "@/lib/admin/config"
+import { adminEnabled, adminHref } from "@/lib/admin/config"
 import { logoutAction } from "./actions"
 
 export const metadata: Metadata = {
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // Sin ADMIN_PATH el admin está apagado
-  if (!adminPathSegment()) notFound()
+  // Sin ADMIN_SESSION_SECRET el panel está apagado
+  if (!adminEnabled()) notFound()
   const user = await currentAdmin()
 
   return (

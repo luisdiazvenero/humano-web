@@ -3,7 +3,7 @@ import Link from "next/link"
 import { requireAdmin } from "@/lib/admin/auth"
 import { listClaims, type Claim } from "@/lib/admin/claims"
 import { adminHref } from "@/lib/admin/config"
-import { DeadlineBadge, StatusBadge, formatDateTime } from "../ui"
+import { DeadlineBadge, Notice, StatusBadge, formatDateTime } from "../ui"
 
 const VIEWS = {
   pendientes: { label: "Pendientes", filter: (c: Claim) => !c.done },
@@ -16,10 +16,10 @@ type View = keyof typeof VIEWS
 export default async function ClaimsInboxPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ver?: string }>
+  searchParams: Promise<{ ver?: string; ok?: string }>
 }) {
   await requireAdmin()
-  const { ver } = await searchParams
+  const { ver, ok } = await searchParams
   const view: View = ver && ver in VIEWS ? (ver as View) : "pendientes"
 
   const all = await listClaims()
@@ -33,6 +33,11 @@ export default async function ClaimsInboxPage({
 
   return (
     <div>
+      {ok === "clave" ? (
+        <div className="mb-6">
+          <Notice tone="ok">Contraseña guardada. Ya puedes entrar con tu correo y esa contraseña.</Notice>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-bold">Libro de reclamaciones</h1>

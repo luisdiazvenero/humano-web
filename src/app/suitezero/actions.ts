@@ -2,7 +2,14 @@
 
 import { redirect } from "next/navigation"
 
-import { consumeLoginToken, logout, requestLoginLink, requireAdmin } from "@/lib/admin/auth"
+import {
+  loginWithPassword,
+  logout,
+  passwordProblem,
+  requestPasswordLink,
+  requireAdmin,
+  setPasswordWithToken,
+} from "@/lib/admin/auth"
 import { addNote, changeStatus, getClaim, isClaimStatus, sendResponse } from "@/lib/admin/claims"
 import { adminHref } from "@/lib/admin/config"
 import { isValidEmail } from "@/lib/web/form-utils"
@@ -15,22 +22,38 @@ import { isValidEmail } from "@/lib/web/form-utils"
 const text = (form: FormData, key: string, max = 5000) =>
   String(form.get(key) ?? "").trim().slice(0, max)
 
-export async function requestLinkAction(form: FormData) {
+// Las contraseñas no se recortan: un espacio al final es parte de ella
+const raw = (form: FormData, key: string) => String(form.get(key) ?? "").slice(0, 300)
+
+export async function loginAction(form: FormData) {
+  const email = text(form, "email", 200)
+  const result = isValidEmail(email) ? await loginWithPassword(email, raw(form, "password")) : "invalid"
+  if (result === "ok") redirect(adminHref("/reclamaciones"))
+  redirect(adminHref(result === "locked" ? "/?bloqueado=1" : "/?error=1"))
+}
+
+export async function requestPasswordLinkAction(form: FormData) {
   const email = text(form, "email", 200)
   if (isValidEmail(email)) {
     try {
-      await requestLoginLink(email)
+      await requestPasswordLink(email)
     } catch (error) {
-      console.error("[admin] No se pudo enviar el enlace de acceso", error)
+      console.error("[suitezero] No se pudo enviar el enlace de contraseña", error)
     }
   }
-  // Misma respuesta siempre: no se revela si el correo está autorizado
-  redirect(adminHref("/?enviado=1"))
+  // Misma respuesta siempre: no se revela si el correo tiene acceso
+  redirect(adminHref("/clave?enviado=1"))
 }
 
-export async function loginAction(form: FormData) {
-  const ok = await consumeLoginToken(text(form, "t", 200))
-  redirect(ok ? adminHref("/reclamaciones") : adminHref("/?caducado=1"))
+export async function setPasswordAction(form: FormData) {
+  const token = text(form, "t", 200)
+  const password = raw(form, "password")
+  const problem = passwordProblem(password, raw(form, "confirm"))
+  if (problem) {
+    redirect(adminHref(`/clave?t=${encodeURIComponent(token)}&error=${encodeURIComponent(problem)}`))
+  }
+  const ok = await setPasswordWithToken(token, password)
+  redirect(ok ? adminHref("/reclamaciones?ok=clave") : adminHref("/clave?caducado=1"))
 }
 
 export async function logoutAction() {

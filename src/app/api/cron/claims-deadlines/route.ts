@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { claimsNeedingAttention, formatCivil, listClaims } from "@/lib/admin/claims"
-import { adminHref, adminOrigin, adminPathSegment } from "@/lib/admin/config"
+import { adminEnabled, adminHref, adminOrigin } from "@/lib/admin/config"
 import { isBusinessDay, limaDate } from "@/lib/admin/business-days"
 import { noticeBcc, recipientFor } from "@/lib/web/form-recipients"
 import { escapeHtml } from "@/lib/web/form-utils"
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Sin panel configurado no se avisa: el correo remite a él para responder
-  if (!adminPathSegment()) {
+  if (!adminEnabled()) {
     return NextResponse.json({ ok: true, skipped: "admin_not_configured" })
   }
 
