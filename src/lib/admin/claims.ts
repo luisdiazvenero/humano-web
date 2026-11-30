@@ -4,11 +4,13 @@ import {
   addBusinessDays,
   businessDaysUntil,
   limaDate,
-  type CivilDate,
 } from "@/lib/admin/business-days"
+import { type Claim, type ClaimEvent, type ClaimStatus, formatSheet } from "@/lib/admin/claims-shared"
 import { recipientFor } from "@/lib/web/form-recipients"
 import { sendMail } from "@/lib/web/mailer"
 import { contactFooter, renderEmail } from "@/lib/web/mail-templates"
+
+export * from "@/lib/admin/claims-shared"
 
 /**
  * Trámite del libro de reclamaciones.
@@ -17,19 +19,6 @@ import { contactFooter, renderEmail } from "@/lib/web/mail-templates"
  * modifica nunca. El trámite va aparte: claim_cases (estado y respuesta) y
  * claim_events (historial, solo se inserta).
  */
-
-export const CLAIM_STATUSES = ["recibido", "en_revision", "respondido", "cerrado"] as const
-export type ClaimStatus = (typeof CLAIM_STATUSES)[number]
-
-export const STATUS_LABEL: Record<ClaimStatus, string> = {
-  recibido: "Recibido",
-  en_revision: "En revisión",
-  respondido: "Respondido",
-  cerrado: "Cerrado",
-}
-
-export const isClaimStatus = (value: string): value is ClaimStatus =>
-  (CLAIM_STATUSES as readonly string[]).includes(value)
 
 /** Razón social que figura en la hoja y en la respuesta */
 export const PROVIDER_NAME = "ARMANDO HOTELES S.A.C."
@@ -71,51 +60,6 @@ type SubmissionRow = {
   claim_cases: CaseRow | CaseRow[] | null
 }
 
-export type ClaimEvent = {
-  id: number
-  created_at: string
-  actor: string
-  kind: "estado" | "nota" | "respuesta"
-  body: string | null
-  meta: Record<string, unknown>
-}
-
-export type Claim = {
-  id: string
-  sheet: string
-  createdAt: string
-  lang: "es" | "en"
-  consumer: {
-    name: string
-    email: string
-    phone: string
-    document: string
-    address: string
-    guardian: string
-  }
-  item: { type: string; description: string }
-  requestType: string
-  title: string
-  description: string
-  claimedAmount: string
-  consumerRequest: string
-  noticeSent: boolean
-  status: ClaimStatus
-  response: {
-    body: string
-    sentAt: string
-    sentBy: string
-    sentTo: string
-    messageId: string
-  } | null
-  due: CivilDate
-  /** Días hábiles hasta el vencimiento; negativo = vencido */
-  daysLeft: number
-  /** Ya respondido o cerrado: el plazo deja de importar */
-  done: boolean
-}
-
-export const formatSheet = (n: number | null) => (n ? `N-${String(n).padStart(6, "0")}` : "—")
 
 const SELECT =
   "id,created_at,name,email,phone,message,lang,email_sent,claim_number,meta," +
@@ -278,7 +222,8 @@ export async function sendResponse(claim: Claim, body: string, actor: string): P
   const sent = await sendMail({
     to,
     // Copia en el buzón del hotel: queda constancia también fuera del panel
-    bcc: hotelMailbox,
+    // Fuera de producción solo recibe la dirección de prueba
+    bcc: process.env.VERCEL_ENV === "production" ? hotelMailbox : undefined,
     replyTo: { email: hotelMailbox, name: "Hotel Humano" },
     subject: email.subject,
     text: email.text,
@@ -317,10 +262,4 @@ export function claimsNeedingAttention(claims: Claim[], withinDays = 5): Claim[]
   return claims
     .filter((c) => !c.done && c.daysLeft <= withinDays)
     .sort((a, b) => a.daysLeft - b.daysLeft)
-}
-
-export function formatCivil(c: CivilDate): string {
-  return new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(Date.UTC(c.y, c.m - 1, c.d))
-  )
 }

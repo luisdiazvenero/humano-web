@@ -35,7 +35,7 @@ export function ResponseForm({
         </p>
       ) : null}
 
-      <label className="flex items-start gap-3 text-[14px]">
+      <label className="flex cursor-pointer items-start gap-3 text-[14px]">
         <input type="checkbox" name="confirm" className="mt-1 h-4 w-4" />
         <span>
           Revisé la respuesta. Al enviarla sale por correo a{" "}
@@ -52,7 +52,7 @@ export function ResponseForm({
       <button
         type="submit"
         disabled={pending || !recipient}
-        className="h-11 rounded-full bg-[var(--color-azul-rgb)] px-6 text-[14px] font-semibold text-white hover:bg-[#00262a] disabled:cursor-not-allowed disabled:opacity-40"
+        className="h-11 cursor-pointer rounded-full bg-[var(--color-azul-rgb)] px-6 text-[14px] font-semibold text-white hover:bg-[#00262a] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {pending ? "Enviando…" : "Enviar respuesta"}
       </button>

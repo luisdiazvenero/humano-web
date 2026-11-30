@@ -78,8 +78,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 })
   }
 
-  // Primero el registro: de ahí sale el correlativo de la hoja
-  const saved = await saveSubmission({
+  // Primero el registro: de ahí sale el correlativo de la hoja. Si falla se
+  // reintenta; una hoja sin guardar no aparece en Suite Zero.
+  const submission: Parameters<typeof saveSubmission>[0] = {
     form: "reclamaciones",
     name: fullName,
     email,
@@ -99,7 +100,13 @@ export async function POST(request: NextRequest) {
       consumerRequest,
       claimedAmount,
     },
-  })
+  }
+  let saved = await saveSubmission(submission)
+  for (let attempt = 1; !saved.ok && attempt <= 2; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 500 * attempt))
+    saved = await saveSubmission(submission)
+  }
+  if (!saved.ok) console.error("[reclamaciones] La hoja NO quedó registrada en el libro", { email, claimTitle })
 
   const isEn = lang === "en"
   const t = isEn
@@ -181,13 +188,17 @@ export async function POST(request: NextRequest) {
     [t.request, consumerRequest],
   ]
 
-  const subject = `${t.subject} ${sheet} — ${requestType} — ${fullName}`
+  // Aviso interno (siempre en español): la hoja no quedó en el libro
+  const unsaved = saved.ok
+    ? ""
+    : "ATENCIÓN: esta hoja NO quedó registrada en el libro (Suite Zero) por un error al guardarla. Reenvía este correo a tecnología para registrarla con su correlativo."
+  const subject = `${saved.ok ? "" : "[NO REGISTRADA] "}${t.subject} ${sheet} — ${requestType} — ${fullName}`
   const { text, html } = renderEmail({
     title: t.title,
     subtitle: `${t.sheet}: <strong>${sheet}</strong>`,
     rows,
     message: { label: t.incident, value: incidentDescription },
-    footer: t.deadline,
+    footer: unsaved ? `${unsaved}\n\n${t.deadline}` : t.deadline,
   })
 
   const sent = await sendMail({

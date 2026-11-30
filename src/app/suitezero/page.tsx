@@ -15,7 +15,7 @@ export default async function ControlRoomLoginPage({
   const params = await searchParams
 
   return (
-    <AuthCard title="Entrar">
+    <AuthCard>
       {params.error ? <Notice tone="error">Correo o contraseña incorrectos.</Notice> : null}
       {params.bloqueado ? (
         <Notice tone="error">Demasiados intentos fallidos. La cuenta queda bloqueada 15 minutos.</Notice>
@@ -27,7 +27,7 @@ export default async function ControlRoomLoginPage({
       </form>
       <p className="text-center text-[13px]">
         <Link href={adminHref("/clave")} className="text-[var(--color-azul-rgb)]/70 underline underline-offset-4 hover:text-[var(--color-azul-rgb)]">
-          Crear u olvidé mi contraseña
+          Olvidé mi contraseña
         </Link>
       </p>
     </AuthCard>

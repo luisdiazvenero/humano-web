@@ -1,4 +1,4 @@
-import { STATUS_LABEL, formatCivil, type Claim, type ClaimStatus } from "@/lib/admin/claims"
+import { STATUS_LABEL, formatCivil, type Claim, type ClaimStatus } from "@/lib/admin/claims-shared"
 
 const STATUS_STYLE: Record<ClaimStatus, string> = {
   recibido: "bg-[#fff1cf] text-[#7a5300]",
@@ -65,10 +65,12 @@ export function Notice({ tone, children }: { tone: "ok" | "error"; children: Rea
 }
 
 /** Tarjeta centrada de las pantallas de acceso */
-export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
+export function AuthCard({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto mt-16 max-w-[420px] space-y-5 rounded-[20px] border border-[rgba(0,48,53,0.12)] bg-white p-8">
-      <h1 className="text-[22px] font-bold">{title}</h1>
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG local, sin optimizar */}
+      <img src="/logo-humano-hotel.svg" alt="Hotel Humano" width={104} height={90} className="mx-auto mb-2 h-auto w-[104px]" />
+      {title ? <h1 className="text-center text-[20px] font-bold">{title}</h1> : null}
       {children}
     </div>
   )
@@ -92,8 +94,65 @@ export function Field({
 
 export function SubmitButton({ children }: { children: React.ReactNode }) {
   return (
-    <button type="submit" className="h-11 w-full rounded-full bg-[var(--color-azul-rgb)] text-[14px] font-semibold text-white hover:bg-[#00262a]">
+    <button type="submit" className="cursor-pointer h-11 w-full rounded-full bg-[var(--color-azul-rgb)] text-[14px] font-semibold text-white hover:bg-[#00262a]">
       {children}
     </button>
+  )
+}
+
+/** Cabecera de cada página del panel */
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  action,
+}: {
+  eyebrow?: string
+  title: string
+  description?: string
+  action?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        {eyebrow ? (
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#6B7785]">{eyebrow}</p>
+        ) : null}
+        <h1 className="mt-1 text-[26px] font-bold leading-tight text-[#00222B]">{title}</h1>
+        {description ? <p className="mt-1 text-[14px] text-[#6B7785]">{description}</p> : null}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+/** Tarjeta de indicador: icono a la izquierda, etiqueta y valor a la derecha */
+export function StatCard({
+  icon,
+  label,
+  value,
+  tone,
+  footer,
+}: {
+  icon: React.ReactNode
+  label: string
+  value: React.ReactNode
+  tone?: "warn" | "danger"
+  footer?: React.ReactNode
+}) {
+  const iconTone =
+    tone === "danger" ? "bg-[#FCE7E7] text-[#B91C1C]" : tone === "warn" ? "bg-[#FFF1CF] text-[#8a5a00]" : "bg-[#DBE7EA] text-[#003744]"
+  const valueTone = tone === "danger" ? "text-[#B91C1C]" : "text-[#00222B]"
+  return (
+    <div className="rounded-2xl border border-[#E6E2D7] bg-white p-4 md:p-5">
+      <div className="flex items-center gap-4">
+        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${iconTone}`}>{icon}</span>
+        <div className="min-w-0">
+          <p className="truncate text-[13px] text-[#6B7785]">{label}</p>
+          <p className={`mt-0.5 text-[24px] font-bold leading-tight ${valueTone}`}>{value}</p>
+        </div>
+      </div>
+      {footer ? <div className="mt-3 text-[12px] text-[#6B7785]">{footer}</div> : null}
+    </div>
   )
 }

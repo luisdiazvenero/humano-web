@@ -44,7 +44,7 @@ export default async function ClaimDetailPage({
           ← Volver a la bandeja
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-[26px] font-bold">Hoja {claim.sheet}</h1>
+          <h1 className="text-[26px] font-bold text-[#00222B]">Hoja {claim.sheet}</h1>
           <StatusBadge status={claim.status} />
           <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-semibold ring-1 ring-[rgba(0,48,53,0.15)]">
             {claim.requestType}
@@ -115,7 +115,7 @@ export default async function ClaimDetailPage({
                 placeholder="Nota interna (no la ve el consumidor)"
                 className="w-full rounded-[12px] border border-[rgba(0,48,53,0.22)] bg-white px-3 py-2 text-[14px] outline-none focus:border-[rgba(0,48,53,0.5)]"
               />
-              <button type="submit" className="rounded-full border border-[rgba(0,48,53,0.25)] px-4 py-1.5 text-[13px] font-medium hover:bg-[rgba(0,48,53,0.05)]">
+              <button type="submit" className="cursor-pointer rounded-full border border-[rgba(0,48,53,0.25)] px-4 py-1.5 text-[13px] font-medium hover:bg-[rgba(0,48,53,0.05)]">
                 Añadir nota
               </button>
             </form>
@@ -137,7 +137,7 @@ export default async function ClaimDetailPage({
               <select
                 name="status"
                 defaultValue={claim.status}
-                className="h-10 w-full rounded-[10px] border border-[rgba(0,48,53,0.22)] bg-white px-3 text-[14px]"
+                className="h-10 w-full cursor-pointer rounded-[10px] border border-[rgba(0,48,53,0.22)] bg-white px-3 text-[14px]"
               >
                 {CLAIM_STATUSES.map((s) => (
                   <option key={s} value={s} disabled={s === "respondido" && !claim.response}>
@@ -145,7 +145,7 @@ export default async function ClaimDetailPage({
                   </option>
                 ))}
               </select>
-              <button type="submit" className="w-full rounded-full border border-[rgba(0,48,53,0.25)] py-1.5 text-[13px] font-medium hover:bg-[rgba(0,48,53,0.05)]">
+              <button type="submit" className="cursor-pointer w-full rounded-full border border-[rgba(0,48,53,0.25)] py-1.5 text-[13px] font-medium hover:bg-[rgba(0,48,53,0.05)]">
                 Cambiar estado
               </button>
             </form>
@@ -185,7 +185,7 @@ function describeEvent(event: ClaimEvent): string {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[16px] border border-[rgba(0,48,53,0.12)] bg-white p-5">
+    <section className="rounded-2xl border border-[#E6E2D7] bg-white p-5 md:p-6">
       <h2 className="mb-4 text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-azul-rgb)]/55">{title}</h2>
       <div className="space-y-3">{children}</div>
     </section>

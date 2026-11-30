@@ -57,7 +57,7 @@ export default async function PasswordPage({
   }
 
   return (
-    <AuthCard title="Crear o recuperar contraseña">
+    <AuthCard title="Recuperar contraseña">
       {caducado ? <Notice tone="error">El enlace caducó o ya se usó. Pide uno nuevo.</Notice> : null}
       <p className="text-[14px] leading-relaxed text-[var(--color-azul-rgb)]/70">
         Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.
