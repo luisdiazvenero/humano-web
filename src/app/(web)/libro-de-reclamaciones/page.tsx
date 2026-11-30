@@ -19,10 +19,11 @@ const CLAIMS_PAGE_I18N = {
     eyebrow: "Atención al cliente",
     h1: "Libro de Reclamaciones",
     intro:
-      "Registra aquí tu reclamo o queja. El formulario sigue la estructura compartida por el cliente y mantiene la misma atmósfera visual del sitio.",
+      "Registra aquí tu reclamo o queja. Recibirás por correo una copia con el número de tu hoja y te responderemos en un plazo máximo de 15 días hábiles.",
     company: "Información de la empresa",
     corp: "Razón social",
     corpValue: "ARMANDO HOTELES S.A.C.",
+    ruc: "RUC 20603063008",
     address: "Dirección fiscal",
     addressValue: "Malecón Balta 710, Miraflores",
     date: "Fecha",
@@ -31,10 +32,11 @@ const CLAIMS_PAGE_I18N = {
     eyebrow: "Customer service",
     h1: "Complaints Book",
     intro:
-      "Register your claim or complaint here. The form follows the structure shared by the client and keeps the same visual style as the site.",
+      "Register your claim or complaint here. You will receive a copy with your sheet number by email, and we will reply within 15 business days.",
     company: "Company Information",
     corp: "Corporate Name",
     corpValue: "ARMANDO HOTELES S.A.C.",
+    ruc: "RUC 20603063008",
     address: "Registered Address",
     addressValue: "Malecón Balta 710, Miraflores",
     date: "Date",
@@ -100,6 +102,8 @@ export function HumanoClaimsBookPageContent({ lang = "es" }: { lang?: WebLang })
                       </p>
                       <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-azul-rgb)]/76">
                         {t.corpValue}
+                        <br />
+                        {t.ruc}
                       </p>
                     </div>
 

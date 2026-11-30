@@ -50,26 +50,34 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const pathname = (await headers()).get("x-pathname") || ""
+  const requestHeaders = await headers()
+  const pathname = requestHeaders.get("x-pathname") || ""
   const lang = pathname.startsWith("/en") ? "en" : "es"
+  // En el admin interno no se carga analítica: la ruta secreta no debe
+  // acabar en los informes de Google
+  const isAdmin = requestHeaders.get("x-admin") === "1"
   return (
     <html lang={lang}>
       <body
         className="font-sans bg-background text-foreground antialiased"
       >
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-72C40YXW4P" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">{`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-72C40YXW4P');
-          gtag('config', 'AW-18340821016');
-          gtag('event', 'conversion', {
-            'send_to': 'AW-18340821016/5WN2CKKlltQcEJjwyqlE',
-            'value': 1.0,
-            'currency': 'USD'
-          });
-        `}</Script>
+        {isAdmin ? null : (
+          <>
+            <Script src="https://www.googletagmanager.com/gtag/js?id=G-72C40YXW4P" strategy="afterInteractive" />
+            <Script id="google-analytics" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-72C40YXW4P');
+              gtag('config', 'AW-18340821016');
+              gtag('event', 'conversion', {
+                'send_to': 'AW-18340821016/5WN2CKKlltQcEJjwyqlE',
+                'value': 1.0,
+                'currency': 'USD'
+              });
+            `}</Script>
+          </>
+        )}
         {children}
       </body>
     </html>

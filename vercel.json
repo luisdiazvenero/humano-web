@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/keep-alive",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/claims-deadlines",
+      "schedule": "0 13 * * 1-5"
     }
   ]
 }

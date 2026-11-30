@@ -29,7 +29,7 @@ export type SendMailInput = {
 }
 
 export type SendMailResult =
-  | { ok: true }
+  | { ok: true; /** Id del mensaje en Mailjet: sirve como prueba del envío */ messageId?: string }
   | { ok: false; reason: "not_configured" | "send_failed" }
 
 /** Acepta "Nombre <correo@dominio>" o solo "correo@dominio" */
@@ -93,7 +93,8 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
       return { ok: false, reason: "send_failed" }
     }
 
-    return { ok: true }
+    const messageId = result.Messages[0].To?.[0]?.MessageID
+    return { ok: true, messageId: messageId ? String(messageId) : undefined }
   } catch (error) {
     console.error("[mailer] Error enviando el correo", error)
     return { ok: false, reason: "send_failed" }

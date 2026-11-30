@@ -45,6 +45,8 @@ export async function POST(request: NextRequest) {
   const requestType = clean(payload.requestType)
   const claimTitle = clean(payload.claimTitle)
   const incidentDescription = clean(payload.incidentDescription)
+  const consumerRequest = clean(payload.consumerRequest)
+  const claimedAmount = clean(payload.claimedAmount).slice(0, 20)
   const lang = clean(payload.lang) === "en" ? "en" : "es"
 
   if (
@@ -57,7 +59,8 @@ export async function POST(request: NextRequest) {
     !itemDescription ||
     !requestType ||
     !claimTitle ||
-    !incidentDescription
+    !incidentDescription ||
+    !consumerRequest
   ) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 })
   }
@@ -93,6 +96,8 @@ export async function POST(request: NextRequest) {
       itemDescription,
       requestType,
       claimTitle,
+      consumerRequest,
+      claimedAmount,
     },
   })
 
@@ -102,6 +107,7 @@ export async function POST(request: NextRequest) {
         subject: "Complaints book",
         title: "New complaints book entry",
         sheet: "Sheet number",
+        provider: "Provider",
         consumer: "Consumer",
         fullName: "Full name",
         guardian: "Parent or guardian",
@@ -116,6 +122,8 @@ export async function POST(request: NextRequest) {
         requestType: "Type",
         claimTitle: "Subject",
         incident: "Details",
+        request: "Consumer's request",
+        amount: "Amount claimed",
         notApplicable: "Not applicable",
         deadline:
           "By law this entry must be answered within 15 business days.",
@@ -128,6 +136,7 @@ export async function POST(request: NextRequest) {
         subject: "Libro de reclamaciones",
         title: "Nuevo registro del libro de reclamaciones",
         sheet: "N.º de hoja",
+        provider: "Proveedor",
         consumer: "Consumidor",
         fullName: "Nombre completo",
         guardian: "Padre o apoderado",
@@ -142,6 +151,8 @@ export async function POST(request: NextRequest) {
         requestType: "Tipo de solicitud",
         claimTitle: "Asunto",
         incident: "Detalle del reclamo",
+        request: "Pedido del consumidor",
+        amount: "Monto reclamado",
         notApplicable: "No aplica",
         deadline:
           "Por ley este registro debe responderse en un plazo de 15 días hábiles.",
@@ -155,6 +166,7 @@ export async function POST(request: NextRequest) {
 
   const rows: Array<[string, string]> = [
     [t.sheet, sheet],
+    [t.provider, "ARMANDO HOTELES S.A.C. · RUC 20603063008"],
     [t.requestType, requestType],
     [t.claimTitle, claimTitle],
     [t.fullName, fullName],
@@ -165,6 +177,8 @@ export async function POST(request: NextRequest) {
     [t.email, email],
     [t.itemType, contractedItemType],
     [t.itemDesc, itemDescription],
+    [t.amount, claimedAmount ? `S/ ${claimedAmount}` : t.notApplicable],
+    [t.request, consumerRequest],
   ]
 
   const subject = `${t.subject} ${sheet} — ${requestType} — ${fullName}`

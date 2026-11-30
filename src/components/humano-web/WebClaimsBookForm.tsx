@@ -30,6 +30,9 @@ const CLAIMS_I18N: Record<ClaimsLang, {
     requestType: string
     claimTitle: string
     incidentDescription: string
+    consumerRequest: string
+    claimedAmount: string
+    claimedAmountHint: string
     consent: string
     consentLong: string
     privacyLink: string
@@ -55,6 +58,8 @@ const CLAIMS_I18N: Record<ClaimsLang, {
     requestType: string
     claimTitle: string
     incidentDescription: string
+    consumerRequest: string
+    claimedAmount: string
     consent: string
   }
   submit: string
@@ -106,6 +111,9 @@ const CLAIMS_I18N: Record<ClaimsLang, {
       requestType: "Tipo de solicitud*",
       claimTitle: "Título del reclamo*",
       incidentDescription: "Descripción de los hechos*",
+      consumerRequest: "Pedido del consumidor*",
+      claimedAmount: "Monto reclamado (S/)",
+      claimedAmountHint: "Si tu reclamo es por un importe, indícalo. Déjalo vacío si no aplica.",
       consent: "Acepto la política de tratamiento de datos*",
       consentLong:
         "Al enviar este formulario aceptas el tratamiento de tus datos conforme a nuestra ",
@@ -132,12 +140,14 @@ const CLAIMS_I18N: Record<ClaimsLang, {
       requestType: "Selecciona reclamo o queja.",
       claimTitle: "Ingresa el título del reclamo.",
       incidentDescription: "Describe los hechos ocurridos.",
+      consumerRequest: "Indica qué solución pides.",
+      claimedAmount: "Ingresa un monto válido, por ejemplo 150 o 150.50.",
       consent: "Debes aceptar la política de tratamiento de datos.",
     },
     submit: "Enviar formulario",
     submitNote: "El botón se habilita solo cuando el formulario está completo.",
     helperNote:
-      "Todos los campos marcados con * son obligatorios. Por ahora el envío se canaliza vía correo mientras integramos el backend definitivo.",
+      "Todos los campos marcados con * son obligatorios. Al enviar recibirás por correo una copia con el número de tu hoja. Responderemos en un plazo máximo de 15 días hábiles.",
     emailBodyLabels: {
       title: "LIBRO DE RECLAMACIONES",
       company: "1. INFORMACION DE LA EMPRESA",
@@ -184,6 +194,9 @@ const CLAIMS_I18N: Record<ClaimsLang, {
       requestType: "Type of Request*",
       claimTitle: "Claim Title*",
       incidentDescription: "Description of the Facts*",
+      consumerRequest: "Consumer's Request*",
+      claimedAmount: "Amount Claimed (S/)",
+      claimedAmountHint: "If your claim concerns an amount, enter it. Leave it blank if it does not apply.",
       consent: "I accept the data processing policy*",
       consentLong:
         "By submitting this form, you agree to the processing of your data in accordance with our ",
@@ -210,12 +223,14 @@ const CLAIMS_I18N: Record<ClaimsLang, {
       requestType: "Select claim or complaint.",
       claimTitle: "Enter a claim title.",
       incidentDescription: "Describe what happened.",
+      consumerRequest: "Tell us what solution you are requesting.",
+      claimedAmount: "Enter a valid amount, for example 150 or 150.50.",
       consent: "You must accept the data processing policy.",
     },
     submit: "Submit form",
     submitNote: "The button is enabled only when the form is complete.",
     helperNote:
-      "All fields marked with * are mandatory. For now, submissions are processed via email while we integrate the final backend system.",
+      "All fields marked with * are mandatory. You will receive a copy with your sheet number by email. We will reply within 15 business days.",
     emailBodyLabels: {
       title: "COMPLAINTS BOOK",
       company: "1. COMPANY INFORMATION",
@@ -256,6 +271,8 @@ type ClaimsFormState = {
   requestType: "" | "Reclamo" | "Queja"
   claimTitle: string
   incidentDescription: string
+  consumerRequest: string
+  claimedAmount: string
   consent: boolean
   /** Campo trampa para bots */
   website: string
@@ -273,6 +290,8 @@ const initialState: ClaimsFormState = {
   requestType: "",
   claimTitle: "",
   incidentDescription: "",
+  consumerRequest: "",
+  claimedAmount: "",
   consent: false,
   website: "",
 }
@@ -324,6 +343,11 @@ function getFormErrors(form: ClaimsFormState, lang: ClaimsLang) {
     incidentDescription: form.incidentDescription.trim()
       ? ""
       : e.incidentDescription,
+    consumerRequest: form.consumerRequest.trim() ? "" : e.consumerRequest,
+    claimedAmount:
+      !form.claimedAmount.trim() || /^\d{1,9}([.,]\d{1,2})?$/.test(form.claimedAmount.trim())
+        ? ""
+        : e.claimedAmount,
     consent: form.consent ? "" : e.consent,
   }
 }
@@ -476,6 +500,8 @@ export function WebClaimsBookForm({ lang = "es" }: { lang?: ClaimsLang } = {}) {
           requestType: form.requestType,
           claimTitle: form.claimTitle,
           incidentDescription: form.incidentDescription,
+          consumerRequest: form.consumerRequest,
+          claimedAmount: form.claimedAmount,
           website: form.website,
           captchaToken,
           lang,
@@ -722,6 +748,36 @@ export function WebClaimsBookForm({ lang = "es" }: { lang?: ClaimsLang } = {}) {
             className={textAreaClassName}
           />
           {showErrors ? <FieldError message={errors.incidentDescription} /> : null}
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-[13px] font-semibold text-[var(--color-azul-rgb)]">
+            {t.fields.consumerRequest}
+          </span>
+          <textarea
+            rows={3}
+            value={form.consumerRequest}
+            onChange={handleFieldChange("consumerRequest")}
+            className={textAreaClassName}
+          />
+          {showErrors ? <FieldError message={errors.consumerRequest} /> : null}
+        </label>
+
+        <label className="block max-w-[320px]">
+          <span className="mb-2 block text-[13px] font-semibold text-[var(--color-azul-rgb)]">
+            {t.fields.claimedAmount}
+          </span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={form.claimedAmount}
+            onChange={handleFieldChange("claimedAmount")}
+            className={textInputClassName}
+          />
+          <span className="mt-2 block text-[12px] leading-relaxed text-[var(--color-azul-rgb)]/54">
+            {t.fields.claimedAmountHint}
+          </span>
+          {showErrors ? <FieldError message={errors.claimedAmount} /> : null}
         </label>
       </div>
 
