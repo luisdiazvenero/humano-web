@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { claimsNeedingAttention, formatCivil, listClaims } from "@/lib/admin/claims"
 import { adminEnabled, adminHref, adminOrigin } from "@/lib/admin/config"
 import { isBusinessDay, limaDate } from "@/lib/admin/business-days"
-import { noticeBcc, recipientFor } from "@/lib/web/form-recipients"
+import { claimsNoticeCc, noticeBcc, recipientFor } from "@/lib/web/form-recipients"
 import { escapeHtml } from "@/lib/web/form-utils"
 import { sendMail } from "@/lib/web/mailer"
 
@@ -60,6 +60,7 @@ export async function GET(request: NextRequest) {
 
   await sendMail({
     to: recipientFor("reclamaciones"),
+    cc: claimsNoticeCc(),
     bcc: noticeBcc(),
     subject: `Libro de reclamaciones: ${urgent.length} hoja(s) por vencer${overdue ? `, ${overdue} vencida(s)` : ""}`,
     text,

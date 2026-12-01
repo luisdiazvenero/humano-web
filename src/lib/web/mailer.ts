@@ -26,6 +26,8 @@ export type SendMailInput = {
   replyTo?: { email: string; name?: string }
   /** Copia oculta; quien la recibe no aparece para el destinatario */
   bcc?: string
+  /** Copias visibles (p. ej. el equipo que atiende el libro de reclamaciones) */
+  cc?: string[]
 }
 
 export type SendMailResult =
@@ -67,6 +69,7 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
           {
             From: { Email: sender.email, Name: sender.name ?? "Hotel Humano" },
             To: [{ Email: input.to }],
+            ...(input.cc?.length ? { Cc: input.cc.map((Email) => ({ Email })) } : {}),
             ...(input.bcc ? { Bcc: [{ Email: input.bcc }] } : {}),
             ...(input.replyTo
               ? { ReplyTo: { Email: input.replyTo.email, Name: input.replyTo.name } }

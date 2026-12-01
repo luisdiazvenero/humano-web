@@ -53,3 +53,16 @@ export function contactRecipientFor(topic: ContactTopic): string {
 export function noticeBcc(): string | undefined {
   return process.env.FORM_BCC?.trim() || undefined
 }
+
+/**
+ * Personas del hotel que también reciben los avisos del libro de
+ * reclamaciones (registro nuevo y plazos por vencer), en copia. Va en
+ * variable de entorno (FORM_CLAIMS_CC, separadas por comas) porque son
+ * correos nominales y este repositorio es público. Vacía = nadie más.
+ */
+export function claimsNoticeCc(): string[] {
+  return (process.env.FORM_CLAIMS_CC ?? "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+}

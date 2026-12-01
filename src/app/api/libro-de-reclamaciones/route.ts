@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 import { sendMail } from "@/lib/web/mailer"
-import { noticeBcc, recipientFor } from "@/lib/web/form-recipients"
+import { claimsNoticeCc, noticeBcc, recipientFor } from "@/lib/web/form-recipients"
 import { markEmailSent, saveSubmission } from "@/lib/web/submissions"
 import {
   clean,
@@ -203,6 +203,7 @@ export async function POST(request: NextRequest) {
 
   const sent = await sendMail({
     to: recipientFor("reclamaciones"),
+    cc: claimsNoticeCc(),
     bcc: noticeBcc(),
     subject,
     text,
